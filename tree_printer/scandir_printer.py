@@ -1,0 +1,81 @@
+"""Directory traversal using cached directory-entry metadata."""
+
+import os
+import sys
+
+from .models import TreeNode
+from .printer import TreePrinter
+
+
+class ScandirPrinter(TreePrinter):
+    def build_tree(self, path=None, max_depth=None, depth=0):
+        path = path or self.root
+        size = modified = None
+        is_dir = path.is_dir()
+        try:
+            if path.is_symlink() and not path.exists():
+                print(f"Warning: broken link {path}", file=sys.stderr)
+            if self.show_size or self.show_modified:
+                metadata = path.stat()
+                if self.show_size and path.is_file():
+                    size = metadata.st_size
+                if self.show_modified:
+                    modified = metadata.st_mtime
+        except OSError as error:
+            print(f"Warning: cannot inspect {path}: {error}", file=sys.stderr)
+        node = TreeNode(path.name, is_dir, size, modified)
+        if not is_dir or (depth and path.is_symlink()) or (max_depth is not None and depth > max_depth):
+            return node
+
+        entries = []
+        try:
+            with os.scandir(path) as iterator:
+                for entry in iterator:
+                    child = path / entry.name
+                    try:
+                        directory = entry.is_dir()
+                        if not self.show_hidden and entry.name.startswith("."):
+                            continue
+                        if directory and entry.name in self.exclude_dirs:
+                            continue
+                        if not directory and (
+                            entry.name in self.exclude_files or child.suffix in self.exclude_suffixes
+                        ) and entry.is_file():
+                            continue
+                        if self.matches_ignore_pattern(child) or (self.dirs_only and not directory):
+                            continue
+                        if self.gitignore_spec is not None:
+                            relative = child.relative_to(self.root).as_posix() + ("/" if directory else "")
+                            if self.gitignore_spec.match_file(relative):
+                                continue
+                        metadata = None
+                        if self.show_size or self.show_modified or self.sort_by != "name":
+                            try:
+                                metadata = entry.stat()
+                            except OSError as error:
+                                print(f"Warning: cannot inspect {child}: {error}", file=sys.stderr)
+                        if entry.is_symlink() and not child.exists():
+                            print(f"Warning: broken link {child}", file=sys.stderr)
+                        child_node = TreeNode(entry.name, directory)
+                        if metadata is not None:
+                            if self.show_size and entry.is_file():
+                                child_node.size = metadata.st_size
+                            if self.show_modified:
+                                child_node.modified = metadata.st_mtime
+                        value = 0
+                        if metadata is not None and self.sort_by == "size":
+                            value = -metadata.st_size
+                        elif metadata is not None and self.sort_by == "modified":
+                            value = -metadata.st_mtime
+                        entries.append(((not directory, value, entry.name.lower()), child, child_node, entry.is_symlink()))
+                    except OSError as error:
+                        print(f"Warning: cannot inspect {child}: {error}", file=sys.stderr)
+        except OSError as error:
+            print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
+            return node
+        for _, child, child_node, symlink in sorted(entries, key=lambda item: item[0]):
+            if child_node.is_dir and not symlink:
+                subtree = self.build_tree(child, max_depth, depth + 1)
+                child_node.children = subtree.children
+            node.children.append(child_node)
+        return node
