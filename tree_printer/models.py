@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-@dataclass
+@dataclass(slots=True)
 class TreeNode:
     name : str
     is_dir : bool
