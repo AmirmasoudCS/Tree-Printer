@@ -16,7 +16,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 - [x] **Expand export formats**
   - Add structured JSON export for scripts and documentation tooling.
   - Keep plain text as the default.
-- [ ] **Improve release confidence**
+- [x] **Improve release confidence**
   - Test supported Python versions across operating systems.
   - Add formatting and lint checks and document the release process.
 
