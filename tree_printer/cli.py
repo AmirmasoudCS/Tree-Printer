@@ -1,4 +1,6 @@
 import argparse
+import json
+from dataclasses import asdict
 from pathlib import Path
 from .settings import load_settings
 #from rich_argparse import RichHelpFormatter
@@ -15,6 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Generate and print directory tree structures"
     )
     parser.add_argument("--config", type=Path, help="Read settings from a JSON file")
+    parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
     parser.add_argument(
         "path",
         nargs="?",
@@ -160,6 +163,14 @@ def run(argv: list[str] | None = None) -> None:
                         )
     formatter = TreeFormatter(show_icons=args.icons, theme_name=args.theme)
     tree = printer.build_tree(max_depth=args.max_depth)
+    if args.format == "json":
+        content = json.dumps(asdict(tree), indent=2, ensure_ascii=False)
+        if args.output:
+            Path(args.output).write_text(content, encoding="utf-8")
+            print(f"Tree written into {args.output}")
+        else:
+            print(content)
+        return
     lines = formatter.format(tree, max_depth=args.max_depth)
     if args.output:
         text_lines = [line.plain for line in lines]
