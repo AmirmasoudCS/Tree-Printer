@@ -12,7 +12,7 @@ import time
 import tracemalloc
 from pathlib import Path
 
-from tree_printer.printer import TreePrinter
+from tree_printer.scandir_printer import ScandirPrinter as TreePrinter
 from benchmarks.workloads import make_workload, plot_workloads
 
 
