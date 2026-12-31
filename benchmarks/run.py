@@ -51,7 +51,7 @@ def chart(rows, memory=False):
     width, height = 760, 110 + 65 * len(rows)
     metric = "peak_bytes" if memory else "seconds"
     title = "Peak Python allocations" if memory else "Tree construction time"
-    subtitle = "KiB · lower is better" if memory else "Median seconds · lower is better"
+    subtitle = "KiB - lower is better" if memory else "Median seconds - lower is better"
     maximum = max(row[metric] for row in rows) or 1
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
@@ -78,6 +78,8 @@ def main():
     parser.add_argument("--sizes", type=int, nargs="+", default=[1000, 10000])
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output", type=Path, default=Path("benchmark-results"))
+    parser.add_argument("--figures-dir", type=Path, default=Path("documents/figures"),
+                        help="Directory for SVG figures")
     args = parser.parse_args()
     if min(args.sizes) < 1 or args.repeats < 1:
         parser.error("sizes and repeats must be positive")
@@ -89,10 +91,11 @@ def main():
             make_fixture(root, count)
             rows.append({"files": count, **benchmark(root, args.repeats)})
     args.output.mkdir(parents=True, exist_ok=True)
+    args.figures_dir.mkdir(parents=True, exist_ok=True)
     report = {"python": platform.python_version(), "platform": platform.platform(), "results": rows}
     (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (args.output / "timings.svg").write_text(chart(rows), encoding="utf-8")
-    (args.output / "memory.svg").write_text(chart(rows, memory=True), encoding="utf-8")
+    (args.figures_dir / "timings.svg").write_text(chart(rows), encoding="utf-8")
+    (args.figures_dir / "memory.svg").write_text(chart(rows, memory=True), encoding="utf-8")
     for row in rows:
         print(f'{row["files"]:,} files: {row["seconds"]:.4f}s, peak {row["peak_bytes"] / 1024:.0f} KiB')
 
