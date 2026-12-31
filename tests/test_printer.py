@@ -140,6 +140,31 @@ def test_empty_directory(tmp_path):
     root = printer.build_tree()
     assert root.children == []
 
+def test_max_depth_stops_traversal(tmp_path, monkeypatch):
+    folder = tmp_path / "src"
+    folder.mkdir()
+    (folder / "main.py").write_text("")
+    printer = TreePrinter(root_path=tmp_path)
+    original_get_items = printer.get_items
+    visited = []
+
+    def track_items(path):
+        visited.append(path)
+        return original_get_items(path)
+
+    monkeypatch.setattr(printer, "get_items", track_items)
+    root = printer.build_tree(max_depth=0)
+    assert visited == [tmp_path]
+    assert [child.name for child in root.children] == ["src"]
+    assert root.children[0].children == []
+
+def test_max_depth_zero_and_unlimited(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "main.py").write_text("")
+    printer = TreePrinter(root_path=tmp_path)
+    assert printer.build_tree(max_depth=-1).children == []
+    assert printer.build_tree().children[0].children[0].name == "main.py"
+
 def test_show_size_only_on_files_not_dirs(tmp_path):
     (tmp_path / "folder").mkdir()
     (tmp_path / "file.txt").write_text("hello")

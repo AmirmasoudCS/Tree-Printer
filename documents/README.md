@@ -7,3 +7,4 @@ This directory contains the detailed project documentation. Start with [Examples
 - [Examples](examples.md): everyday workflows, filtering, metadata, output files, and troubleshooting.
 - [Command reference](command-reference.md): complete options, aliases, defaults, and pattern behavior.
 - [Development](development.md): local setup, tests, packaging, and contribution workflow.
+- [Roadmap](roadmap.md): planned improvements and their priorities.

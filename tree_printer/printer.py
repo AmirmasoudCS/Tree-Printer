@@ -91,7 +91,7 @@ class TreePrinter:
         max_depth: int | None = None,
         no_color: bool = False,
     ) -> None:
-        root = self.build_tree()
+        root = self.build_tree(max_depth=max_depth)
         formatter = TreeFormatter(show_icons=show_icons, theme_name=theme_name)
         lines = formatter.format(root, max_depth=max_depth)
         for line in lines:
@@ -110,7 +110,9 @@ class TreePrinter:
             key=self.sort_key
         )
 
-    def build_tree(self, path: Path | None = None) -> TreeNode:
+    def build_tree(
+        self, path: Path | None = None, max_depth: int | None = None, depth: int = 0
+    ) -> TreeNode:
         path = path or self.root
         size = None
         modified = None
@@ -127,9 +129,9 @@ class TreePrinter:
                 modified=modified
         )
 
-        if path.is_dir():
+        if path.is_dir() and (max_depth is None or depth <= max_depth):
             for item in self.get_items(path):
-                child_node = self.build_tree(item)
+                child_node = self.build_tree(item, max_depth=max_depth, depth=depth + 1)
                 node.children.append(child_node)
 
         return node
