@@ -76,6 +76,16 @@ def test_gitignore_flag():
     parser = build_parser()
     assert parser.parse_args(["-gi"]).gitignore is True
 
+def test_ignore_flag_accepts_multiple_patterns():
+    parser = build_parser()
+    args = parser.parse_args(["--ignore", "output*", "*.tmp"])
+    assert args.ignore == ["output*", "*.tmp"]
+
+def test_ignore_flag_requires_a_pattern():
+    parser = build_parser()
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--ignore"])
+
 def test_no_color_flag():
     parser = build_parser()
     assert parser.parse_args(["-nc"]).no_color is True

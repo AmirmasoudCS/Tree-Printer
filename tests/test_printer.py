@@ -61,6 +61,42 @@ def test_exclude_dirs(tmp_path):
     assert "node_modules" not in names
     assert "app.py" in names
 
+def test_ignore_exact_file_and_directory_names(tmp_path):
+    (tmp_path / "output.txt").write_text("")
+    (tmp_path / "output").mkdir()
+    (tmp_path / "keep.txt").write_text("")
+
+    root = TreePrinter(root_path=tmp_path, ignore_patterns=["output"]).build_tree()
+
+    assert [child.name for child in root.children] == ["keep.txt", "output.txt"]
+
+def test_ignore_wildcard_matches_files_and_directories(tmp_path):
+    (tmp_path / "output.txt").write_text("")
+    (tmp_path / "output-cache").mkdir()
+    (tmp_path / "keep").mkdir()
+
+    root = TreePrinter(root_path=tmp_path, ignore_patterns=["output*"]).build_tree()
+
+    assert [child.name for child in root.children] == ["keep"]
+
+def test_ignore_matches_nested_paths(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "generated.py").write_text("")
+    (tmp_path / "src" / "keep.py").write_text("")
+
+    src = TreePrinter(root_path=tmp_path, ignore_patterns=["src/generated.py"]).build_tree().children[0]
+
+    assert [child.name for child in src.children] == ["keep.py"]
+
+def test_ignore_supports_multiple_patterns(tmp_path):
+    (tmp_path / "debug.log").write_text("")
+    (tmp_path / "output.txt").write_text("")
+    (tmp_path / "keep.py").write_text("")
+
+    root = TreePrinter(root_path=tmp_path, ignore_patterns=["*.log", "output*"]).build_tree()
+
+    assert [child.name for child in root.children] == ["keep.py"]
+
 def test_gitignore_respected(tmp_path):
     (tmp_path / ".gitignore").write_text("*.log\n")
     (tmp_path / "debug.log").write_text("")

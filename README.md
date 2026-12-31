@@ -67,6 +67,15 @@ Use `--gitignore` (`-gi`) to apply patterns from the root directory's `.gitignor
 tp . --gitignore
 ```
 
+Use `--ignore` (`-ig`) for shell-style patterns supplied directly on the command line. Multiple patterns are supported; quote patterns so your shell passes them to Tree Printer unchanged:
+
+```bash
+tree-printer --ignore "output*"
+tp . --ignore "*.log" "cache" "src/generated.py"
+```
+
+Patterns are matched against an entry name and its root-relative path. `*`, `?`, and bracket expressions use standard filename-matching behavior. A matching directory and its complete subtree are omitted. Patterns are case-sensitive on case-sensitive platforms, and the option does not alter `.gitignore` behavior unless `--gitignore` is also supplied.
+
 ## Command-line options
 
 | Option | Alias | Description |
@@ -84,6 +93,7 @@ tp . --gitignore
 | `--theme NAME` | `-th` | Select a color theme |
 | `--no-color` | `-nc` | Disable colored terminal output |
 | `--gitignore` | `-gi` | Respect `.gitignore` patterns |
+| `--ignore PATTERNS...` | `-ig` | Exclude matching files and directories |
 | `--output FILE` | `-o` | Write the tree to a file |
 | `--version` | `-v` | Show the installed version |
 

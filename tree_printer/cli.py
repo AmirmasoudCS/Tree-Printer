@@ -113,6 +113,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Respect .gitignore file patterns"
     )
+    parser.add_argument(
+        "--ignore",
+        "-ig",
+        nargs="+",
+        default=None,
+        help="Ignore files and directories matching one or more patterns"
+    )
     return parser
 
 
@@ -126,6 +133,7 @@ def run(argv: list[str] | None = None) -> None:
                         exclude_dirs=args.exclude_dirs,
                         exclude_files=args.exclude_files,
                         exclude_suffixes=args.exclude_suffixes,
+                        ignore_patterns=args.ignore,
                         show_size=args.size,
                         show_modified=args.modified,
                         sort_by=args.sort,
