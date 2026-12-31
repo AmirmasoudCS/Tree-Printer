@@ -51,6 +51,7 @@ Repository = "https://github.com/AmirmasoudCS/Tree-Printer"
 Issues = "https://github.com/AmirmasoudCS/Tree-Printer/issues"
 
 [project.optional-dependencies]
+benchmark = ["matplotlib>=3.7"]
 dev = [
     "ruff",
     "build",
