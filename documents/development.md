@@ -18,6 +18,17 @@ Run the full test suite:
 python -m pytest
 ```
 
+Run the CI checks for Python errors and settings formatting.
+
+```bash
+ruff check --select E9,F63,F7,F82 tree_printer tests
+ruff format --check tree_printer/settings.py
+```
+
+## Releasing
+
+Verify tests and package checks on the release commit, then create and push a version tag such as `v1.2.3`. The release workflow builds distributions, creates a GitHub release, and publishes to PyPI. Verify the workflow and published package afterward.
+
 Run coverage:
 
 ```bash
