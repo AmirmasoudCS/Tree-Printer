@@ -13,7 +13,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 - [x] **Add reusable configuration**
   - Support project settings for themes, filters and sorting.
   - Let explicit CLI options override configuration.
-- [ ] **Expand export formats**
+- [x] **Expand export formats**
   - Add structured JSON export for scripts and documentation tooling.
   - Keep plain text as the default.
 - [ ] **Improve release confidence**
