@@ -94,6 +94,36 @@ tp . --no-color --output tree.txt
 
 The file contains plain text tree lines. Existing files at that path are overwritten.
 
+## JSON export
+
+Print a structured tree for use in scripts.
+
+```bash
+tp project --format json
+```
+
+For a project containing only `main.py`, the result looks like this.
+
+```json
+{
+  "name": "project",
+  "is_dir": true,
+  "size": null,
+  "modified": null,
+  "children": [
+    {
+      "name": "main.py",
+      "is_dir": false,
+      "size": null,
+      "modified": null,
+      "children": []
+    }
+  ]
+}
+```
+
+Save the result to a file and include file sizes with `tp project --format json --size --output tree.json`.
+
 ## Common edge cases
 
 - No path means the current directory (`.`).
