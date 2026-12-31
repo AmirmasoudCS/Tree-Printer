@@ -86,6 +86,8 @@ Use `--no-color` for logs, CI output, and documentation captures.
 
 ## Save a tree
 
+For structured output, use `tp . --format json --output tree.json`. Omit `--output` to print JSON to the terminal. Each node contains `name`, `is_dir`, `size`, `modified`, and `children`.
+
 ```bash
 tp . --no-color --output tree.txt
 ```
