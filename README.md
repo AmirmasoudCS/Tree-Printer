@@ -1,318 +1,127 @@
+# Tree Printer
 
-# 🌲 Tree Printer
+Tree Printer is a Python command-line tool that renders a readable tree of a directory. It supports filtering, sorting, metadata, themes, icons, output files, and optional `.gitignore` handling.
 
-<p align="center">
-  <img src="./images/banner.png" alt="Tree Printer Banner">
-  <br>
-  <sub><i>Banner generated using ChatGPT</i></sub>
-</p>
-</br>
+## Installation
 
-[![GitHub Release](https://img.shields.io/github/v/release/AmirmasoudCS/Tree-Printer)](https://github.com/AmirmasoudCS/Tree-Printer/releases)
-[![Tests](https://github.com/AmirmasoudCS/Tree-Printer/actions/workflows/tests.yml/badge.svg)](https://github.com/AmirmasoudCS/Tree-Printer/actions/workflows/tests.yml)
-[![License](https://img.shields.io/github/license/AmirmasoudCS/Tree-Printer)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-
-A lightweight and customizable command-line utility for generating beautiful directory tree structures directly from your terminal.
-
-Tree Printer makes it easy to visualize project layouts, document repositories, create examples for documentation, and inspect filesystem structures with optional icons, metadata, filtering, sorting, and color themes.
-
----
-
-## ✨ Features
-
-- 🌳 Generate recursive directory trees
-- 📁 Display directories only
-- 👁️ Show or hide hidden files
-- 🚫 Exclude files, directories, or file extensions
-- 📏 Limit recursion depth
-- 🔤 Sort entries by:
-  - Name
-  - Size
-  - Last modified date
-- 📊 Display file size
-- 🕒 Display modification timestamps
-- 🎨 Multiple color themes
-- 🖼️ Optional file and folder icons
-- 📝 Export output to text files
-- 🚫 Respect `.gitignore`
-- ⚡ Fast and lightweight
-- 🧪 Fully tested with pytest
-- 🔄 Continuous Integration using GitHub Actions
-
----
-
-## 📦 Installation
-
-### From PyPI (Recommended)
+Tree Printer supports Python 3.10 and newer.
 
 ```bash
 pip install directory-tree-printer
-````
+```
 
-### From source
+For a checkout of this repository:
 
 ```bash
 git clone https://github.com/AmirmasoudCS/Tree-Printer.git
-
 cd Tree-Printer
-
-pip install .
-```
-
----
-
-## 🚀 Quick Start
-
-Print the current directory
-
-```bash
-tp .
-```
-
-Print another directory
-
-```bash
-tp path/to/project
-```
-
-Print only directories
-
-```bash
-tp --dirs-only
-```
-
-Show icons
-
-```bash
-tp --icons
-```
-
-Show file sizes
-
-```bash
-tp --size
-```
-
-Limit depth
-
-```bash
-tp --max-depth 2
-```
-
-Save output
-
-```bash
-tp --output tree.txt
-```
-
----
-
-## 📖 Examples
-
-### Basic
-
-```bash
-tp .
-```
-
-```text
-project
-├── src
-│   ├── main.py
-│   └── utils.py
-├── README.md
-└── pyproject.toml
-```
-
----
-
-### Icons
-
-```bash
-tp --icons
-```
-
-```text
-📁 project
-├── 📁 src
-│   ├── 🐍 main.py
-│   └── 🐍 utils.py
-├── 📘 README.md
-└── ⚙️ pyproject.toml
-```
-
----
-
-### File Sizes
-
-```bash
-tp --size
-```
-
-```text
-README.md (5.8 KB)
-main.py (4.2 KB)
-config.py (831 B)
-```
-
----
-
-### Modified Dates
-
-```bash
-tp --modified
-```
-
-```text
-README.md (2026-05-12 18:42)
-main.py (2026-05-11 14:30)
-```
-
----
-
-### Themes
-
-```bash
-tp --theme sunset
-```
-
-![Sunset Theme](images/themeImage1.png)
-
----
-
-## ⚙️ CLI Options
-
-| Option               | Alias | Description                         |
-| -------------------- | ----- | ----------------------------------- |
-| `--max-depth`        | `-md` | Limit recursion depth               |
-| `--show-hidden`      | `-sh` | Include hidden files                |
-| `--dirs-only`        | `-do` | Show only directories               |
-| `--exclude-dirs`     | `-ed` | Exclude directories                 |
-| `--exclude-files`    | `-ef` | Exclude files                       |
-| `--exclude-suffixes` | `-es` | Exclude file extensions             |
-| `--sort`             | `-st` | Sort by name, size or modified      |
-| `--size`             | `-s`  | Display file sizes                  |
-| `--modified`         | `-m`  | Display modified dates              |
-| `--icons`            | `-i`  | Display icons                       |
-| `--theme`            | `-th` | Select a color theme                |
-| `--no-color`         | `-nc` | Disable colored output              |
-| `--gitignore`        | `-gi` | Ignore files listed in `.gitignore` |
-| `--output`           | `-o`  | Write output to a file              |
-| `--version`          | `-v`  | Show installed version              |
-
----
-
-## 🧪 Development
-
-Clone the repository
-
-```bash
-git clone https://github.com/AmirmasoudCS/Tree-Printer.git
-```
-
-Install development dependencies
-
-```bash
 pip install -e ".[dev]"
 ```
 
-Run the test suite
+The installed commands are `tree-printer` and its shorter alias `tp`.
+
+## Basic usage
+
+With no path argument, the current directory is printed:
 
 ```bash
-pytest
+tree-printer .
 ```
 
-Run tests with coverage
+For a project such as `demo/` containing `src/main.py` and `README.md`, the output looks like:
+
+```text
+demo
+├── README.md
+└── src
+    └── main.py
+```
+
+Useful command patterns:
 
 ```bash
+tp path/to/project --max-depth 2
+tp . --dirs-only
+tp . --show-hidden --no-color
+tp . --sort size --size
+tp . --modified
+tp . --icons --theme sunset
+tp . --output tree.txt
+```
+
+`--output` writes plain text to the named file and prints a confirmation. By default, hidden entries are omitted and output is sorted by name, with directories before files.
+
+## Filtering
+
+The existing exact-name filters accept one or more values:
+
+```bash
+tp . --exclude-dirs node_modules .git
+tp . --exclude-files secrets.env settings.local
+tp . --exclude-suffixes .pyc .log
+```
+
+Use `--gitignore` (`-gi`) to apply patterns from the root directory's `.gitignore`:
+
+```bash
+tp . --gitignore
+```
+
+Use `--ignore` (`-ig`) for shell-style patterns supplied directly on the command line. Multiple patterns are supported; quote patterns so your shell passes them to Tree Printer unchanged:
+
+```bash
+tree-printer --ignore "output*"
+tp . --ignore "*.log" "cache" "src/generated.py"
+```
+
+Patterns are matched against an entry name and its root-relative path. `*`, `?`, and bracket expressions use standard filename-matching behavior. A matching directory and its complete subtree are omitted. Patterns are case-sensitive on case-sensitive platforms, and the option does not alter `.gitignore` behavior unless `--gitignore` is also supplied.
+
+## Command-line options
+
+| Option | Alias | Description |
+| --- | --- | --- |
+| `--max-depth N` | `-md` | Limit displayed depth |
+| `--show-hidden` | `-sh` | Include hidden files and directories |
+| `--dirs-only` | `-do` | Show directories only |
+| `--exclude-dirs NAMES...` | `-ed` | Exclude directories by exact name |
+| `--exclude-files NAMES...` | `-ef` | Exclude files by exact name |
+| `--exclude-suffixes SUFFIXES...` | `-es` | Exclude files by suffix |
+| `--sort {name,size,modified}` | `-st` | Select ordering |
+| `--size` | `-s` | Show file sizes |
+| `--modified` | `-m` | Show modification times |
+| `--icons` | `-i` | Show icons |
+| `--theme NAME` | `-th` | Select a color theme |
+| `--no-color` | `-nc` | Disable colored terminal output |
+| `--gitignore` | `-gi` | Respect `.gitignore` patterns |
+| `--ignore PATTERNS...` | `-ig` | Exclude matching files and directories |
+| `--output FILE` | `-o` | Write the tree to a file |
+| `--version` | `-v` | Show the installed version |
+
+Run `tree-printer --help` for the complete argparse help text.
+
+## Development and testing
+
+Install the development dependencies, then run the test suite:
+
+```bash
+pip install -e ".[dev]"
+pytest
 pytest --cov=tree_printer --cov-report=term-missing
 ```
 
-Build the package
+Build and validate a distribution with:
 
 ```bash
 python -m build
-```
-
-Verify the package
-
-```bash
 python -m twine check dist/*
 ```
 
----
+Tests live in `tests/`; the implementation is in `tree_printer/`. Please run the test suite before opening a pull request.
 
-## 📂 Project Structure
+## Limitations and edge cases
 
-```text
- 
-├── 📁 images
-│   └── 🖼️ themeImage1.png
-├── 📁 tests
-│   ├── 🐍 __init__.py
-│   ├── 🐍 test_cli.py
-│   ├── 🐍 test_formatter.py
-│   └── 🐍 test_printer.py
-├── 📁 tree_printer
-│   ├── 🐍 __init__.py
-│   ├── 🐍 cli.py
-│   ├── 🐍 config.py
-│   ├── 🐍 file_types.py
-│   ├── 🐍 formatter.py
-│   ├── 🐍 icons.py
-│   ├── 🐍 models.py
-│   ├── 🐍 printer.py
-│   └── 🐍 themes.py
-├── 📘 CHANGELOG.md
-├── ⚖️ LICENSE
-├── 🐍 main.py
-├── ⚙️ pyproject.toml
-├── 📘 README.md
-└── 📝 requirements-dev.txt
-```
+The tool reads the directory tree available to the current user. Inaccessible entries may fail during filesystem inspection. `--max-depth` affects formatting of the rendered tree; filtering is applied while the tree is built. Output files are overwritten if they already exist. The default excludes in `tree_printer/config.py` remain active unless an explicit exclusion list replaces the corresponding default list.
 
----
+## Project and license
 
-## 🛣️ Roadmap
-
-Future improvements include:
-
-* Additional export formats
-* Custom icon packs
-* More color themes
-* Configuration file support
-* Improved Windows terminal support
-* Performance improvements for very large directories
-
-Suggestions and pull requests are always welcome.
-
----
-
-## 🤝 Contributing
-
-Contributions, feature requests, and bug reports are welcome.
-
-If you'd like to contribute:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run the test suite
-5. Submit a Pull Request
-
----
-
-## 📜 Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for release history.
-
----
-
-## ⚖️ License
-
-This project is licensed under the MIT License.
-
-See [LICENSE](LICENSE) for details.
-
----
+See [CHANGELOG.md](CHANGELOG.md) for release history. This project is distributed under the [MIT License](LICENSE).

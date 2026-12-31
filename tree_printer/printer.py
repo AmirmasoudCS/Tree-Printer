@@ -1,4 +1,5 @@
 from pathlib import Path
+from fnmatch import fnmatchcase
 import pathspec
 from .config import DEFAULT_EXCLUDE_DIRS 
 from .config import DEFAULT_EXCLUDE_FILES 
@@ -19,10 +20,12 @@ class TreePrinter:
         show_modified : bool = False,
         sort_by : str = "name",
         use_gitignore : bool = False,
+        ignore_patterns : list[str] | None = None,
         console: Console | None = None,
     ):
         self.root = Path(root_path)
         self.use_gitignore = use_gitignore
+        self.ignore_patterns = ignore_patterns or []
         self.gitignore_spec = self.load_gitignore() if use_gitignore else None
         self.show_hidden = show_hidden
         self.dirs_only = dirs_only
@@ -42,6 +45,9 @@ class TreePrinter:
         if path.is_file() and path.suffix in self.exclude_suffixes:
             return True
 
+        if self.matches_ignore_pattern(path):
+            return True
+
         spec = getattr(self, "gitignore_spec", None)
         if spec is not None:
             try:
@@ -54,6 +60,20 @@ class TreePrinter:
             if spec.match_file(rel_str):
                 return True
         return False
+
+    def matches_ignore_pattern(self, path: Path) -> bool:
+        """Return whether a path matches a user-provided ignore pattern."""
+        if not self.ignore_patterns:
+            return False
+        try:
+            relative = path.relative_to(self.root).as_posix()
+        except ValueError:
+            return False
+        return any(
+            fnmatchcase(path.name, pattern)
+            or fnmatchcase(relative, pattern.rstrip("/"))
+            for pattern in self.ignore_patterns
+        )
     def load_gitignore(self) -> pathspec.PathSpec | None:
         gitignore_path = self.root/".gitignore"
         if not gitignore_path.exists():
