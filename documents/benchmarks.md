@@ -13,7 +13,7 @@ The benchmark creates temporary directories, measures tree construction with siz
 
 ## Example results
 
-These figures are a snapshot from a local benchmark run. Results vary by machine.
+These light-background figures are a snapshot from a local benchmark run. The timing points show medians, and whiskers show the minimum and maximum measured runs. The memory figure shows peak traced Python allocations. Results vary by machine.
 
 ![Median tree construction time](figures/timings.svg)
 
