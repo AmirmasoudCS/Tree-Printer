@@ -4,10 +4,20 @@ import json
 from pathlib import Path
 
 SETTING_TYPES = {
-    "theme": str, "sort": str, "max_depth": int, "show_hidden": bool,
-    "dirs_only": bool, "size": bool, "modified": bool, "icons": bool,
-    "no_color": bool, "gitignore": bool, "ignore": list,
-    "exclude_dirs": list, "exclude_files": list, "exclude_suffixes": list,
+    "theme": str,
+    "sort": str,
+    "max_depth": int,
+    "show_hidden": bool,
+    "dirs_only": bool,
+    "size": bool,
+    "modified": bool,
+    "icons": bool,
+    "no_color": bool,
+    "gitignore": bool,
+    "ignore": list,
+    "exclude_dirs": list,
+    "exclude_files": list,
+    "exclude_suffixes": list,
 }
 
 
