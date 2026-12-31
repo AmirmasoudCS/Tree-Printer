@@ -1,0 +1,9 @@
+# Tree Printer documentation
+
+This directory contains the detailed project documentation. Start with [Examples](examples.md) for copy-ready commands and expected output.
+
+## Guides
+
+- [Examples](examples.md): everyday workflows, filtering, metadata, output files, and troubleshooting.
+- [Command reference](command-reference.md): complete options, aliases, defaults, and pattern behavior.
+- [Development](development.md): local setup, tests, packaging, and contribution workflow.
