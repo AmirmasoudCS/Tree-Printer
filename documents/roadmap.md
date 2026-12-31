@@ -7,10 +7,10 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 - [x] **Bound traversal by depth**
   - Stop scanning beyond the displayed `--max-depth` boundary.
   - Add regression tests for bounded and unlimited traversal.
-- [ ] **Handle filesystem errors gracefully**
+- [x] **Handle filesystem errors gracefully**
   - Report inaccessible directories and broken links while continuing with accessible entries.
   - Define and test symlink handling, including cycles.
-- [ ] **Add reusable configuration**
+- [x] **Add reusable configuration**
   - Support project settings for themes, filters and sorting.
   - Let explicit CLI options override configuration.
 - [ ] **Expand export formats**

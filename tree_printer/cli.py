@@ -1,4 +1,6 @@
 import argparse
+from pathlib import Path
+from .settings import load_settings
 #from rich_argparse import RichHelpFormatter
 from importlib.metadata import version
 from rich.console import Console
@@ -12,6 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Generate and print directory tree structures"
     )
+    parser.add_argument("--config", type=Path, help="Read settings from a JSON file")
     parser.add_argument(
         "path",
         nargs="?",
@@ -126,6 +129,22 @@ def build_parser() -> argparse.ArgumentParser:
 def run(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+    config_path = args.config or Path(args.path) / ".tree-printer.json"
+    if args.config or config_path.exists():
+        try:
+            settings = load_settings(config_path)
+            if settings.get("theme", "default") not in THEMES:
+                raise ValueError("unknown theme")
+            if settings.get("sort", "name") not in ("name", "size", "modified"):
+                raise ValueError("invalid sort")
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot load configuration {config_path}: {error}")
+        # Parse explicit arguments separately so even explicit default values win.
+        for action in parser._actions:
+            action.default = argparse.SUPPRESS
+        explicit = parser.parse_args(argv)
+        vars(args).update(settings)
+        vars(args).update(vars(explicit))
     printer = TreePrinter(
                         root_path=args.path,
                         show_hidden=args.show_hidden,
