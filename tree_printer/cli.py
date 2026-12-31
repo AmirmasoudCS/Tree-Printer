@@ -140,7 +140,7 @@ def run(argv: list[str] | None = None) -> None:
                         use_gitignore=args.gitignore
                         )
     formatter = TreeFormatter(show_icons=args.icons, theme_name=args.theme)
-    tree = printer.build_tree()
+    tree = printer.build_tree(max_depth=args.max_depth)
     lines = formatter.format(tree, max_depth=args.max_depth)
     if args.output:
         text_lines = [line.plain for line in lines]
