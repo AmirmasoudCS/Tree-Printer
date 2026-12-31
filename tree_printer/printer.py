@@ -39,11 +39,9 @@ class TreePrinter:
         self.exclude_suffixes = (DEFAULT_EXCLUDE_SUFFIXES if exclude_suffixes is None else exclude_suffixes)
         self.console = console or Console()
     def should_exclude(self, path: Path) -> bool:
-        if path.is_dir() and path.name in self.exclude_dirs:
+        if path.name in self.exclude_dirs and path.is_dir():
             return True
-        if path.is_file() and path.name in self.exclude_files:
-            return True
-        if path.is_file() and path.suffix in self.exclude_suffixes:
+        if (path.name in self.exclude_files or path.suffix in self.exclude_suffixes) and path.is_file():
             return True
 
         if self.matches_ignore_pattern(path):

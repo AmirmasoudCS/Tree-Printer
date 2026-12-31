@@ -1,0 +1,27 @@
+name: Benchmarks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Measure tree construction
+        run: python -m benchmarks.run --sizes 1000 10000 --repeats 3
+      - name: Upload benchmark report and chart
+        uses: actions/upload-artifact@v4
+        with:
+          name: tree-printer-benchmarks-${{ github.sha }}
+          path: benchmark-results/
+          retention-days: 30
