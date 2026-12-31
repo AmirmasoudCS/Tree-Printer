@@ -3,6 +3,7 @@
 import argparse
 import cProfile
 import json
+import math
 import platform
 import pstats
 import statistics
@@ -48,28 +49,61 @@ def benchmark(root, repeats):
 
 
 def chart(rows, memory=False):
-    width, height = 760, 110 + 65 * len(rows)
-    metric = "peak_bytes" if memory else "seconds"
+    rows = sorted(rows, key=lambda row: row["files"])
+    width, height = 760, 430
+    left, right, top, bottom = 110, 700, 92, 335
     title = "Peak Python allocations" if memory else "Tree construction time"
-    subtitle = "KiB - lower is better" if memory else "Median seconds - lower is better"
-    maximum = max(row[metric] for row in rows) or 1
+    unit = "KiB" if memory else "Seconds"
+    color = "#8064a2" if memory else "#287c8e"
+    values = [row["peak_bytes"] / 1024 if memory else row["seconds"] for row in rows]
+    upper = max(values if memory else [max(row.get("samples") or [row["seconds"]]) for row in rows]) or 1
+    step = 10 ** math.floor(math.log10(upper))
+    ceiling = math.ceil(upper / step * 2) / 2 * step
+
+    def x_pos(index):
+        span = rows[-1]["files"] - rows[0]["files"]
+        if not span:
+            return (left + right) / 2
+        return left + 25 + (rows[index]["files"] - rows[0]["files"]) / span * (right - left - 50)
+
+    def y_pos(value):
+        return bottom - value / ceiling * (bottom - top)
+
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-        '<rect width="100%" height="100%" rx="18" fill="#111827"/>',
-        '<g font-family="Arial, sans-serif" fill="#e5e7eb">',
-        f'<text x="28" y="38" font-size="23" font-weight="bold">{title}</text>',
-        f'<text x="28" y="62" font-size="13" fill="#9ca3af">{subtitle}</text>',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        '<g font-family="Arial, Helvetica, sans-serif" fill="#263238">',
+        f'<text x="36" y="34" font-size="21" font-weight="bold">{title}</text>',
+        '<text x="36" y="57" font-size="13" fill="#52616b">Tree Printer benchmark</text>',
+        f'<text x="24" y="216" font-size="14" text-anchor="middle" transform="rotate(-90 24 216)">{unit}</text>',
     ]
-    for index, row in enumerate(rows):
-        y = 88 + index * 65
-        length = max(2, int(465 * row[metric] / maximum))
-        value = f'{row["peak_bytes"] / 1024:.0f} KiB' if memory else f'{row["seconds"]:.3f}s'
-        color = "#a78bfa" if memory else "#38bdf8"
+    for tick in range(6):
+        value = ceiling * tick / 5
+        y = y_pos(value)
         parts.extend([
-            f'<text x="28" y="{y + 22}" font-size="15">{row["files"]:,} files</text>',
-            f'<rect x="150" y="{y}" width="{length}" height="32" rx="6" fill="{color}"/>',
-            f'<text x="{160 + length}" y="{y + 22}" font-size="14">{value}</text>',
+            f'<line x1="{left}" y1="{y:.1f}" x2="{right}" y2="{y:.1f}" stroke="#dce3e7"/>',
+            f'<text x="{left - 12}" y="{y + 5:.1f}" text-anchor="end" font-size="13">{value:.3g}</text>',
         ])
+    parts.append(f'<path d="M {left} {top} V {bottom} H {right}" fill="none" stroke="#52616b"/>')
+    points = " ".join(f"{x_pos(i):.1f},{y_pos(value):.1f}" for i, value in enumerate(values))
+    if len(rows) > 1:
+        parts.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2"/>')
+    for index, (row, value) in enumerate(zip(rows, values)):
+        x, y = x_pos(index), y_pos(value)
+        if not memory:
+            samples = row.get("samples") or [value]
+            low, high = y_pos(min(samples)), y_pos(max(samples))
+            parts.append(f'<path d="M {x:.1f} {high:.1f} V {low:.1f} M {x-5:.1f} {high:.1f} h 10 M {x-5:.1f} {low:.1f} h 10" stroke="{color}" fill="none"/>')
+        parts.extend([
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{color}" stroke="white"/>',
+            f'<text x="{x:.1f}" y="{max(top - 9, y - 12):.1f}" text-anchor="middle" font-size="12" fill="{color}">{value:.3g}</text>',
+            f'<text x="{x:.1f}" y="{bottom + 21}" text-anchor="middle" font-size="13">{row["files"]:,}</text>',
+        ])
+    caption = "Peak traced allocation" if memory else "Median; whiskers show minimum and maximum runs"
+    parts.extend([
+        f'<text x="405" y="383" text-anchor="middle" font-size="14">Number of files</text>',
+        f'<text x="380" y="411" text-anchor="middle" font-size="12" fill="#52616b">{caption}</text>',
+    ])
     return "\n".join(parts + ["</g></svg>"])
 
 
