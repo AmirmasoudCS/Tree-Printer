@@ -1,6 +1,7 @@
 from pathlib import Path
 from fnmatch import fnmatchcase
 import sys
+import stat
 import pathspec
 from .config import DEFAULT_EXCLUDE_DIRS 
 from .config import DEFAULT_EXCLUDE_FILES 
@@ -119,25 +120,29 @@ class TreePrinter:
         path = path or self.root
         size = None
         modified = None
+        is_dir = None
         try:
             if path.is_symlink() and not path.exists():
                 print(f"Warning: broken link {path}", file=sys.stderr)
             if self.show_size or self.show_modified:
-                stat = path.stat()
-                if self.show_size and path.is_file():
-                    size = stat.st_size
+                metadata = path.stat()
+                is_dir = stat.S_ISDIR(metadata.st_mode)
+                if self.show_size and stat.S_ISREG(metadata.st_mode):
+                    size = metadata.st_size
                 if self.show_modified:
-                    modified = stat.st_mtime
+                    modified = metadata.st_mtime
         except OSError as error:
             print(f"Warning: cannot inspect {path}: {error}", file=sys.stderr)
+        if is_dir is None:
+            is_dir = path.is_dir()
         node = TreeNode(
             name=path.name,
-            is_dir=path.is_dir(),
+            is_dir=is_dir,
                 size=size,
                 modified=modified
         )
 
-        if path.is_dir() and (not path.is_symlink() or depth == 0) and (max_depth is None or depth <= max_depth):
+        if is_dir and (depth == 0 or not path.is_symlink()) and (max_depth is None or depth <= max_depth):
             for item in self.get_items(path):
                 child_node = self.build_tree(item, max_depth=max_depth, depth=depth + 1)
                 node.children.append(child_node)
