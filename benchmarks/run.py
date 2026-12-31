@@ -13,13 +13,7 @@ import tracemalloc
 from pathlib import Path
 
 from tree_printer.printer import TreePrinter
-
-
-def make_fixture(root, count):
-    for index in range(count):
-        directory = root / f"group_{index // 100:04d}"
-        directory.mkdir(exist_ok=True)
-        (directory / f"file_{index:07d}.txt").touch()
+from benchmarks.workloads import make_workload, plot_workloads
 
 
 def benchmark(root, repeats):
@@ -111,27 +105,35 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sizes", type=int, nargs="+", default=[1000, 10000])
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--shapes", nargs="+", choices=["flat", "deep", "balanced"],
+                        default=["flat", "deep", "balanced"])
+    parser.add_argument("--file-bytes", nargs="+", type=int, default=[0, 1024])
     parser.add_argument("--output", type=Path, default=Path("benchmark-results"))
     parser.add_argument("--figures-dir", type=Path, default=Path("documents/figures"),
                         help="Directory for SVG figures")
     args = parser.parse_args()
-    if min(args.sizes) < 1 or args.repeats < 1:
-        parser.error("sizes and repeats must be positive")
+    if min(args.sizes) < 1 or args.repeats < 1 or min(args.file_bytes) < 0:
+        parser.error("sizes and repeats must be positive and file bytes nonnegative")
     rows = []
     with tempfile.TemporaryDirectory() as temporary:
-        for count in args.sizes:
-            root = Path(temporary) / str(count)
-            root.mkdir(exist_ok=True)
-            make_fixture(root, count)
-            rows.append({"files": count, **benchmark(root, args.repeats)})
+        for shape in dict.fromkeys(args.shapes):
+            for file_bytes in dict.fromkeys(args.file_bytes):
+                for count in dict.fromkeys(args.sizes):
+                    root = Path(temporary) / f"{shape}-{file_bytes}-{count}"
+                    root.mkdir()
+                    make_workload(root, count, shape, file_bytes)
+                    rows.append({"shape": shape, "file_bytes": file_bytes, "files": count,
+                                 **benchmark(root, args.repeats)})
     args.output.mkdir(parents=True, exist_ok=True)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     report = {"python": platform.python_version(), "platform": platform.platform(), "results": rows}
     (args.output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (args.figures_dir / "timings.svg").write_text(chart(rows), encoding="utf-8")
-    (args.figures_dir / "memory.svg").write_text(chart(rows, memory=True), encoding="utf-8")
+    figure_rows = [r for r in rows if r["shape"] == args.shapes[0] and r["file_bytes"] == args.file_bytes[0]]
+    (args.figures_dir / "timings.svg").write_text(chart(figure_rows), encoding="utf-8")
+    (args.figures_dir / "memory.svg").write_text(chart(figure_rows, memory=True), encoding="utf-8")
+    plot_workloads(rows, args.figures_dir)
     for row in rows:
-        print(f'{row["files"]:,} files: {row["seconds"]:.4f}s, peak {row["peak_bytes"] / 1024:.0f} KiB')
+        print(f'{row["shape"]}, {row["file_bytes"]} B, {row["files"]:,} files: {row["seconds"]:.4f}s, peak {row["peak_bytes"] / 1024:.0f} KiB')
 
 
 if __name__ == "__main__":
