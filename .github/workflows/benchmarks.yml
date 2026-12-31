@@ -16,9 +16,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install package
-        run: python -m pip install -e .
+        run: python -m pip install -e ".[benchmark]"
       - name: Measure tree construction
-        run: python -m benchmarks.run --sizes 1000 10000 --repeats 3 --figures-dir benchmark-results/figures
+        run: python -m benchmarks.run --sizes 100 1000 --repeats 3 --figures-dir benchmark-results/figures
       - name: Upload benchmark report and chart
         uses: actions/upload-artifact@v4
         with:
