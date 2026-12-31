@@ -28,6 +28,10 @@ tp . --ignore "output*" --no-color
 
 `tp` is the short command name. For complete examples, expected output, the command reference, and development instructions, see the [project documentation](documents/README.md), especially the [examples guide](documents/examples.md).
 
+## Performance
+
+Benchmarks run on every push. Download the timing chart and JSON profile from the GitHub Actions benchmark run. To measure locally, install the project and run `python -m benchmarks.run`. See the [benchmark guide](documents/benchmarks.md) for options and interpretation.
+
 ## License
 
 [MIT](LICENSE)
