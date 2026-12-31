@@ -52,6 +52,7 @@ Issues = "https://github.com/AmirmasoudCS/Tree-Printer/issues"
 
 [project.optional-dependencies]
 dev = [
+    "ruff",
     "build",
     "pytest",
     "pytest-cov",

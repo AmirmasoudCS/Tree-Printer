@@ -9,11 +9,12 @@ on:
 jobs:
   test:
     name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
@@ -33,3 +34,9 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+      - name: Check Python errors
+        run: ruff check --select E9,F63,F7,F82 tree_printer tests
+
+      - name: Check formatting for new settings module
+        run: ruff format --check tree_printer/settings.py
