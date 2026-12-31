@@ -18,7 +18,7 @@ jobs:
       - name: Install package
         run: python -m pip install -e .
       - name: Measure tree construction
-        run: python -m benchmarks.run --sizes 1000 10000 --repeats 3
+        run: python -m benchmarks.run --sizes 1000 10000 --repeats 3 --figures-dir benchmark-results/figures
       - name: Upload benchmark report and chart
         uses: actions/upload-artifact@v4
         with:

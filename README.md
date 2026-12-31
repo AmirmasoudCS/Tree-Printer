@@ -32,6 +32,8 @@ tp . --ignore "output*" --no-color
 
 Benchmarks run on every push. Download the timing chart and JSON profile from the GitHub Actions benchmark run. To measure locally, install the project and run `python -m benchmarks.run`. See the [benchmark guide](documents/benchmarks.md) for options and interpretation.
 
+![Tree construction timing chart](documents/figures/timings.svg)
+
 ## License
 
 [MIT](LICENSE)
