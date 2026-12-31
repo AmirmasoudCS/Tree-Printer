@@ -8,3 +8,4 @@ This directory contains the detailed project documentation. Start with [Examples
 - [Command reference](command-reference.md): complete options, aliases, defaults, and pattern behavior.
 - [Development](development.md): local setup, tests, packaging, and contribution workflow.
 - [Roadmap](roadmap.md): planned improvements and their priorities.
+- [Configuration](configuration.md): reusable settings and a starter project layout.
