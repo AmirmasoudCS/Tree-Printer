@@ -2,6 +2,8 @@
 
 These examples use `tp`, the short form of the installed `tree-printer` command. Replace `tp` with `tree-printer` when preferred.
 
+Text printed to the terminal streams automatically. Use `--output` to save a tree or report to a file.
+
 ## Basic tree
 
 ```bash
@@ -123,6 +125,74 @@ For a project containing only `main.py`, the result looks like this.
 ```
 
 Save the result to a file and include file sizes with `tp project --format json --size --output tree.json`.
+
+## Interactive browser
+
+```bash
+tp project --browse
+```
+
+Enter the number beside a directory to expand or collapse it. Enter `q` to quit. The browser respects filters, sorting and depth limits and builds the tree in memory. It cannot be combined with JSON or file output.
+
+## Directory statistics
+
+```bash
+tp project --stats
+tp project --stats --format json --output stats.json
+```
+
+The summary counts visible descendants and excludes the root. It includes file and directory counts, total file bytes and counts by extension. Files without an extension appear under `(none)`.
+
+## Compare snapshots
+
+Save the snapshot outside the project so it does not appear in the comparison.
+
+```bash
+tp project --format json --size --modified --output snapshot.json
+tp project --compare snapshot.json
+tp project --compare snapshot.json --format json
+```
+
+The report lists added, removed and changed paths. Changes use metadata recorded in the snapshot, including directory timestamps. Use the same filters and depth for both commands.
+
+## Git status
+
+```bash
+tp project --git-status
+tp project --git-status --format json --output status.json
+```
+
+Git must be installed. The report lists tracked, untracked and modified paths. Modified includes staged changes and deletions. Git's ignore rules apply independently of Tree Printer's filters.
+
+## Reusable configuration
+
+Place `.tree-printer.json` in the selected project root.
+
+```text
+my-project/
+├── .tree-printer.json
+├── src/
+└── README.md
+```
+
+```json
+{
+  "theme": "sunset",
+  "sort": "name",
+  "max_depth": 2,
+  "icons": true,
+  "ignore": ["output*", "*.log"],
+  "gitignore": true
+}
+```
+
+```bash
+tp my-project
+tp my-project --theme default --sort size
+tp my-project --config path/to/settings.json
+```
+
+Explicit CLI options override the corresponding settings. An explicit `--config` replaces automatic discovery. See the [command reference](command-reference.md#project-configuration) for supported keys.
 
 ## Common edge cases
 
