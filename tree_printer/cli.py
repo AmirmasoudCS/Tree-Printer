@@ -162,6 +162,11 @@ def run(argv: list[str] | None = None) -> None:
                         use_gitignore=args.gitignore
                         )
     formatter = TreeFormatter(show_icons=args.icons, theme_name=args.theme)
+    if args.format == "text" and not args.output:
+        console = Console(no_color=args.no_color)
+        for line in formatter.iter_format(printer.iter_entries(max_depth=args.max_depth)):
+            console.print(line)
+        return
     tree = printer.build_tree(max_depth=args.max_depth)
     if args.format == "json":
         content = json.dumps(asdict(tree), indent=2, ensure_ascii=False)
