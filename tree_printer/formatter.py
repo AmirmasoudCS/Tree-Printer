@@ -8,6 +8,16 @@ from typing import List
 from .icons import FILE_ICONS, DEFAULT_FILE_ICON
 
 class TreeFormatter:
+    def iter_format(self, entries):
+        """Format entries yielded by the streaming traversal."""
+        for node, prefix, last in entries:
+            if prefix is None:
+                yield self.format_metadata(node)
+            else:
+                line = Text(prefix + ("└── " if last else "├── "))
+                line.append(self.format_metadata(node))
+                yield line
+
     def __init__(
             self,
             show_icons : bool = False,
