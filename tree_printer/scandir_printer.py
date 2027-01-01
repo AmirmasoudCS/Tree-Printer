@@ -24,9 +24,13 @@ class ScandirPrinter(TreePrinter):
         except OSError as error:
             print(f"Warning: cannot inspect {path}: {error}", file=sys.stderr)
         node = TreeNode(path.name, is_dir, size, modified)
-        if not is_dir or (depth and path.is_symlink()) or (max_depth is not None and depth > max_depth):
-            return node
+        if is_dir and (not depth or not path.is_symlink()):
+            self._scan_children(path, node, max_depth, depth)
+        return node
 
+    def _scan_children(self, path, node, max_depth, depth):
+        if max_depth is not None and depth > max_depth:
+            return
         entries = []
         try:
             with os.scandir(path) as iterator:
@@ -72,10 +76,8 @@ class ScandirPrinter(TreePrinter):
                         print(f"Warning: cannot inspect {child}: {error}", file=sys.stderr)
         except OSError as error:
             print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
-            return node
+            return
         for _, child, child_node, symlink in sorted(entries, key=lambda item: item[0]):
             if child_node.is_dir and not symlink:
-                subtree = self.build_tree(child, max_depth, depth + 1)
-                child_node.children = subtree.children
+                self._scan_children(child, child_node, max_depth, depth + 1)
             node.children.append(child_node)
-        return node
