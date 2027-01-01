@@ -38,4 +38,4 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 - [ ] **Optional native backend**
   - Evaluate C or Rust only if profiling shows a meaningful remaining bottleneck.
 
-Complete and verify each phase on its own branch before moving to the next.
+The five feature phases are complete. A native backend remains conditional on profiling results.
