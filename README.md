@@ -2,7 +2,10 @@
 
 Tree Printer is a lightweight Python CLI that renders readable directory trees with filtering, sorting, metadata, themes, icons, and output-file support.
 
-![Tree Printer terminal preview](images/terminal-preview.png)
+![Tree Printer running in a Windows terminal](images/terminal-demo.gif)
+
+The recording shows the real CLI listing the documentation and reporting
+directory statistics.
 
 ## Install
 
