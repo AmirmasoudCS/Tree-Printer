@@ -20,7 +20,9 @@ The benchmark creates temporary directories, measures tree construction with siz
 
 The flat workload places files at the root, deep uses a chain of up to 24 directories, and balanced distributes files across two directory levels. `--file-bytes` controls logical file size. Traversal reads metadata rather than file contents, so size alone should have little effect on runtime.
 
-`benchmark-results/report.json` contains samples, peak allocation bytes, platform information, and the most expensive functions. The local command also writes `documents/figures/timings.svg` and `documents/figures/memory.svg`. Use `--figures-dir PATH` to change their location. GitHub Actions uploads the report and figures as an artifact on each push and manual run.
+`benchmark-results/report.json` contains samples, peak allocation bytes, platform information, and the most expensive functions. The local command writes SVG and PNG figures to `documents/figures/`. Use `--figures-dir PATH` to change their location. GitHub Actions uploads the report and figures as an artifact on each push and manual run.
+
+Run `python -m benchmarks.compare_streaming --files 3000` to compare time to first output and peak allocations for streaming and full-tree formatting. Use `python -m benchmarks.compare_scan_nodes --baseline REVISION` to compare directory-node reuse against an earlier Git revision.
 
 ## Example results
 
