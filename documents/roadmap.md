@@ -31,7 +31,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
   - Keep the existing command-line output available.
 - [x] **Phase 3: Directory statistics**
   - Show file counts, total size and extension counts for a selected tree.
-- [ ] **Phase 4: Tree comparison**
+- [x] **Phase 4: Tree comparison**
   - Compare JSON snapshots and report added, removed and changed entries.
 - [ ] **Phase 5: Git integration**
   - Optionally display tracked, untracked and modified status in repositories.
