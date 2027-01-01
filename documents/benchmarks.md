@@ -24,6 +24,39 @@ The flat workload places files at the root, deep uses a chain of up to 24 direct
 
 Run `python -m benchmarks.compare_streaming --files 3000` to compare time to first output and peak allocations for streaming and full-tree formatting. Use `python -m benchmarks.compare_scan_nodes --baseline REVISION` to compare directory-node reuse against an earlier Git revision.
 
+## Release comparison
+
+The following comparison uses the original path-based tree builder from
+`v0.4.1` and the current streaming traversal. Both render the same generated
+trees with file sizes enabled. The benchmark checks plain-text output equality
+before measuring. The baseline tag must be available in the local Git history.
+
+```bash
+python -m benchmarks.compare_releases
+python -m benchmarks.compare_releases --baseline v0.4.1 --sizes 100 1000 3000 --repeats 5
+```
+
+Install the benchmark extra first as described above. The command writes a JSON
+report to `benchmark-results/release-comparison.json` and PNG and SVG figures
+to `documents/figures/`. Use `--output` and `--figures` to change those paths.
+The checked-in [measurement data](figures/release-comparison.json) records the
+revision and individual timing samples.
+
+At 3,000 files, total formatting was about 40× faster for flat trees, 21× for
+deep trees and 26× for balanced trees in this local Windows run. These are
+median elapsed times for consuming formatted lines without terminal output.
+Time to first line includes building the entire tree for the baseline. Peak
+memory is measured in a separate `tracemalloc` run and covers Python
+allocations, excluding native and operating-system memory. Results depend on
+filesystem caching, machine load and tree shape. File contents are empty, so
+these measurements do not represent reading file contents.
+
+![Total formatting time by tree shape and file count](figures/release-seconds.png)
+
+![Time to first formatted line on a logarithmic scale](figures/release-first_seconds.png)
+
+![Peak traced Python allocations by tree shape](figures/release-peak_bytes.png)
+
 ## Example results
 
 ![Timing and memory across workloads](figures/workloads.png)
