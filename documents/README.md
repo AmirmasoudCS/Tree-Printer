@@ -11,4 +11,5 @@ This directory contains the detailed project documentation. Start with [Examples
 - [Interactive browser](browser.md): keyboard controls and usage.
 - [Directory statistics](statistics.md): counts and size summaries.
 - [Snapshot comparison](comparison.md): report changes between trees.
+- [Git status](git-status.md): summarize tracked, untracked and modified paths.
 - [Configuration](configuration.md): reusable settings and a starter project layout.
