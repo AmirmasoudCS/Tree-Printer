@@ -6,6 +6,7 @@ from .settings import load_settings
 from .browser import browse
 from .statistics import tree_statistics
 from .comparison import compare_snapshot
+from .git_status import git_file_status
 #from rich_argparse import RichHelpFormatter
 from importlib.metadata import version
 from rich.console import Console
@@ -23,6 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--browse", action="store_true", help="Open the interactive tree browser")
     parser.add_argument("--stats", action="store_true", help="Summarize files, directories and sizes")
     parser.add_argument("--compare", type=Path, help="Compare with a JSON tree snapshot")
+    parser.add_argument("--git-status", action="store_true", help="Summarize Git file status")
     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
     parser.add_argument(
         "path",
@@ -138,8 +140,8 @@ def build_parser() -> argparse.ArgumentParser:
 def run(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if sum(bool(x) for x in (args.browse, args.stats, args.compare)) > 1:
-        parser.error("choose only one of --browse, --stats and --compare")
+    if sum(bool(x) for x in (args.browse, args.stats, args.compare, args.git_status)) > 1:
+        parser.error("choose only one of --browse, --stats, --compare and --git-status")
     if args.browse and (args.output or args.format != "text"):
         parser.error("--browse cannot be combined with --output or JSON format")
     config_path = args.config or Path(args.path) / ".tree-printer.json"
@@ -158,6 +160,20 @@ def run(argv: list[str] | None = None) -> None:
         explicit = parser.parse_args(argv)
         vars(args).update(settings)
         vars(args).update(vars(explicit))
+    if args.git_status:
+        try:
+            status = git_file_status(args.path)
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot read Git status: {error}")
+        content = json.dumps(status, indent=2) if args.format == "json" else "\n".join(
+            f"{kind}: {path}" for kind, paths in status.items() for path in paths
+        )
+        if args.output:
+            Path(args.output).write_text(content, encoding="utf-8")
+            print(f"Tree written into {args.output}")
+        else:
+            print(content)
+        return
     printer = TreePrinter(
                         root_path=args.path,
                         show_hidden=args.show_hidden,
