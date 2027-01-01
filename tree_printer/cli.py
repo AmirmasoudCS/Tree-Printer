@@ -3,6 +3,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 from .settings import load_settings
+from .browser import browse
+from .statistics import tree_statistics
+from .comparison import compare_snapshot
 #from rich_argparse import RichHelpFormatter
 from importlib.metadata import version
 from rich.console import Console
@@ -17,6 +20,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Generate and print directory tree structures"
     )
     parser.add_argument("--config", type=Path, help="Read settings from a JSON file")
+    parser.add_argument("--browse", action="store_true", help="Open the interactive tree browser")
+    parser.add_argument("--stats", action="store_true", help="Summarize files, directories and sizes")
+    parser.add_argument("--compare", type=Path, help="Compare with a JSON tree snapshot")
     parser.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
     parser.add_argument(
         "path",
@@ -132,6 +138,10 @@ def build_parser() -> argparse.ArgumentParser:
 def run(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if sum(bool(x) for x in (args.browse, args.stats, args.compare)) > 1:
+        parser.error("choose only one of --browse, --stats and --compare")
+    if args.browse and (args.output or args.format != "text"):
+        parser.error("--browse cannot be combined with --output or JSON format")
     config_path = args.config or Path(args.path) / ".tree-printer.json"
     if args.config or config_path.exists():
         try:
@@ -156,13 +166,47 @@ def run(argv: list[str] | None = None) -> None:
                         exclude_files=args.exclude_files,
                         exclude_suffixes=args.exclude_suffixes,
                         ignore_patterns=args.ignore,
-                        show_size=args.size,
-                        show_modified=args.modified,
+                        show_size=args.size or args.stats or bool(args.compare),
+                        show_modified=args.modified or bool(args.compare),
                         sort_by=args.sort,
                         use_gitignore=args.gitignore
                         )
     formatter = TreeFormatter(show_icons=args.icons, theme_name=args.theme)
+    if args.browse:
+        browse(printer.build_tree(max_depth=args.max_depth), Console(no_color=args.no_color))
+        return
+    if args.format == "text" and not args.output and not args.stats and not args.compare:
+        console = Console(no_color=args.no_color)
+        for line in formatter.iter_format(printer.iter_entries(max_depth=args.max_depth)):
+            console.print(line)
+        return
     tree = printer.build_tree(max_depth=args.max_depth)
+    if args.compare:
+        try:
+            changes = compare_snapshot(args.compare, tree)
+        except (OSError, ValueError) as error:
+            parser.error(f"cannot compare snapshot: {error}")
+        content = json.dumps(changes, indent=2) if args.format == "json" else "\n".join(
+            f"{kind}: {path}" for kind, paths in changes.items() for path in paths
+        ) or "No changes"
+        if args.output:
+            Path(args.output).write_text(content, encoding="utf-8")
+            print(f"Tree written into {args.output}")
+        else:
+            print(content)
+        return
+    if args.stats:
+        stats = tree_statistics(tree)
+        content = json.dumps(stats, indent=2) if args.format == "json" else (
+            f"Files: {stats['files']}\nDirectories: {stats['directories']}\n"
+            f"Total bytes: {stats['total_bytes']}\nExtensions: {stats['extensions']}"
+        )
+        if args.output:
+            Path(args.output).write_text(content, encoding="utf-8")
+            print(f"Tree written into {args.output}")
+        else:
+            print(content)
+        return
     if args.format == "json":
         content = json.dumps(asdict(tree), indent=2, ensure_ascii=False)
         if args.output:
