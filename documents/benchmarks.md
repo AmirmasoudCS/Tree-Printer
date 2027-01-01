@@ -1,5 +1,13 @@
 # Benchmarks
 
+## Traversal experiments
+
+Run `python -m benchmarks.compare_backends --sizes 1000 3000 --repeats 3` to compare the original traversal with `os.scandir()`. The command checks tree equality and writes timing samples and peak allocations to `benchmark-results/backend-comparison.json`.
+
+On a local Windows run, sequential `scandir` took 0.0067s versus 0.1904s for the original 1,000-file flat workload. The 1,000-file balanced workload took 0.0568s versus 0.7947s. Results depend on filesystem and cache state.
+
+A four-worker prototype was also measured. At 3,000 files it improved the balanced case from 0.192s to 0.132s, but slowed the flat case from 0.081s to 3.276s and increased peak allocations. The threaded prototype was removed. Network filesystems may warrant a separate experiment.
+
 Install the benchmark dependencies with `python -m pip install -e ".[benchmark]"`, then run from the repository root.
 
 ```bash
