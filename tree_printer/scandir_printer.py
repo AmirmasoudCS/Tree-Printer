@@ -55,7 +55,9 @@ class ScandirPrinter(TreePrinter):
                         metadata = None
                         if self.show_size or self.show_modified or self.sort_by != "name":
                             try:
-                                metadata = entry.stat()
+                                # Windows directory entries can expose cached timestamps
+                                # that differ from a fresh path stat.
+                                metadata = child.stat() if self.show_modified or self.sort_by == "modified" else entry.stat()
                             except OSError as error:
                                 print(f"Warning: cannot inspect {child}: {error}", file=sys.stderr)
                         if entry.is_symlink() and not child.exists():
