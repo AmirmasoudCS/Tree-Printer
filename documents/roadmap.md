@@ -29,7 +29,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 - [x] **Phase 2: Interactive terminal browser**
   - Explore expanding and collapsing directories with keyboard navigation.
   - Keep the existing command-line output available.
-- [ ] **Phase 3: Directory statistics**
+- [x] **Phase 3: Directory statistics**
   - Show file counts, total size and extension counts for a selected tree.
 - [ ] **Phase 4: Tree comparison**
   - Compare JSON snapshots and report added, removed and changed entries.
