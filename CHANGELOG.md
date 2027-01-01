@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [0.6.0] - 2027-01-01
+
+### Added
+- Added an interactive browser (`--browse`), directory statistics (`--stats`), JSON snapshot comparison (`--compare`) and Git status reports (`--git-status`).
+- Added streaming text output to reduce time to first output and avoid retaining the full tree.
+
+### Performance comparison
+
+The following local Windows measurements compare the original `v0.4.1`
+tree builder with the optimized streaming implementation. At 3,000 files,
+total formatting was approximately 40× faster for flat trees, 21× for deep
+trees and 26× for balanced trees. Results vary by filesystem and machine.
+The benchmark verified equivalent plain-text output before timing.
+
+**Total formatting time**
+
+![Total formatting time comparison](documents/figures/release-seconds.png)
+
+**Time to first formatted line**
+
+![Time to first line comparison on a logarithmic scale](documents/figures/release-first_seconds.png)
+
+**Peak Python allocations**
+
+![Peak Python allocation comparison](documents/figures/release-peak_bytes.png)
+
+See the [benchmark guide](documents/benchmarks.md#release-comparison) for
+methodology and [raw measurements](documents/figures/release-comparison.json).
+
+---
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
