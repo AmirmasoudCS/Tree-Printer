@@ -31,6 +31,12 @@ class ScandirPrinter(TreePrinter):
     def _scan_children(self, path, node, max_depth, depth):
         if max_depth is not None and depth > max_depth:
             return
+        for _, child, child_node, symlink in self._read_entries(path):
+            if child_node.is_dir and not symlink:
+                self._scan_children(child, child_node, max_depth, depth + 1)
+            node.children.append(child_node)
+
+    def _read_entries(self, path):
         entries = []
         try:
             with os.scandir(path) as iterator:
@@ -78,8 +84,25 @@ class ScandirPrinter(TreePrinter):
                         print(f"Warning: cannot inspect {child}: {error}", file=sys.stderr)
         except OSError as error:
             print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
+            return []
+        return sorted(entries, key=lambda item: item[0])
+
+    def iter_entries(self, max_depth=None):
+        """Yield nodes with their drawing prefix and last-sibling flag."""
+        if max_depth is not None and max_depth < 0:
             return
-        for _, child, child_node, symlink in sorted(entries, key=lambda item: item[0]):
-            if child_node.is_dir and not symlink:
-                self._scan_children(child, child_node, max_depth, depth + 1)
-            node.children.append(child_node)
+        root = self.build_tree(max_depth=-1)
+        yield root, None, True
+
+        def walk(path, prefix, depth):
+            if max_depth is not None and depth > max_depth:
+                return
+            entries = self._read_entries(path)
+            for index, (_, child, node, symlink) in enumerate(entries):
+                last = index == len(entries) - 1
+                yield node, prefix, last
+                if node.is_dir and not symlink:
+                    yield from walk(child, prefix + ("    " if last else "│   "), depth + 1)
+
+        if root.is_dir:
+            yield from walk(self.root, "", 0)
