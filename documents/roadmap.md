@@ -20,6 +20,22 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
   - Test supported Python versions across operating systems.
   - Add formatting and lint checks and document the release process.
 
-## Choosing the next item
+## Next phases
 
-The order above is a suggested priority. Select the next item before starting implementation.
+- [ ] **Phase 1: Streaming text output**
+  - Emit tree lines as directories are traversed to reduce memory usage and time to first output.
+  - Preserve text formatting, filtering, sorting and depth limits. Keep JSON export compatible.
+  - Benchmark memory and time against the existing renderer.
+- [ ] **Phase 2: Interactive terminal browser**
+  - Explore expanding and collapsing directories with keyboard navigation.
+  - Keep the existing command-line output available.
+- [ ] **Phase 3: Directory statistics**
+  - Show file counts, total size and extension counts for a selected tree.
+- [ ] **Phase 4: Tree comparison**
+  - Compare JSON snapshots and report added, removed and changed entries.
+- [ ] **Phase 5: Git integration**
+  - Optionally display tracked, untracked and modified status in repositories.
+- [ ] **Optional native backend**
+  - Evaluate C or Rust only if profiling shows a meaningful remaining bottleneck.
+
+Complete and verify each phase on its own branch before moving to the next.
