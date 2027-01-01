@@ -9,4 +9,5 @@ This directory contains the detailed project documentation. Start with [Examples
 - [Development](development.md): local setup, tests, packaging, and contribution workflow.
 - [Roadmap](roadmap.md): planned improvements and their priorities.
 - [Interactive browser](browser.md): keyboard controls and usage.
+- [Directory statistics](statistics.md): counts and size summaries.
 - [Configuration](configuration.md): reusable settings and a starter project layout.
