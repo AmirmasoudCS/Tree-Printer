@@ -22,7 +22,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
 
 ## Next phases
 
-- [ ] **Phase 1: Streaming text output**
+- [x] **Phase 1: Streaming text output**
   - Emit tree lines as directories are traversed to reduce memory usage and time to first output.
   - Preserve text formatting, filtering, sorting and depth limits. Keep JSON export compatible.
   - Benchmark memory and time against the existing renderer.
