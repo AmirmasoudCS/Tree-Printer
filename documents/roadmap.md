@@ -26,7 +26,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
   - Emit tree lines as directories are traversed to reduce memory usage and time to first output.
   - Preserve text formatting, filtering, sorting and depth limits. Keep JSON export compatible.
   - Benchmark memory and time against the existing renderer.
-- [ ] **Phase 2: Interactive terminal browser**
+- [x] **Phase 2: Interactive terminal browser**
   - Explore expanding and collapsing directories with keyboard navigation.
   - Keep the existing command-line output available.
 - [ ] **Phase 3: Directory statistics**
