@@ -10,4 +10,5 @@ This directory contains the detailed project documentation. Start with [Examples
 - [Roadmap](roadmap.md): planned improvements and their priorities.
 - [Interactive browser](browser.md): keyboard controls and usage.
 - [Directory statistics](statistics.md): counts and size summaries.
+- [Snapshot comparison](comparison.md): report changes between trees.
 - [Configuration](configuration.md): reusable settings and a starter project layout.
