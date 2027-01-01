@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [0.5.0] - 2027-01-01
+
+### Added
+- Added `--ignore` patterns, reusable `.tree-printer.json` settings, and JSON output with `--format json`.
+- Added benchmark workloads, timing and memory figures, and automated benchmark artifacts.
+- Added detailed guides for configuration, CLI usage, and development.
+
+### Changed
+- Switched CLI traversal to `os.scandir()` and reused directory nodes to reduce filesystem work.
+- Limited traversal by display depth and reduced redundant file type checks.
+- Expanded cross-platform CI and added Ruff checks.
+
+### Fixed
+- Handled inaccessible directories and broken links more gracefully, and avoided following directory symlink cycles.
+- Used fresh timestamps for modified-date sorting and metadata on Windows.
+
+---
+
 ## [0.3.0] - 2026-05-13
 
 ### Added
