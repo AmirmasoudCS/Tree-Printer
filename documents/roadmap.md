@@ -33,7 +33,7 @@ The goal is a dependable, fast directory tree CLI for everyday projects and larg
   - Show file counts, total size and extension counts for a selected tree.
 - [x] **Phase 4: Tree comparison**
   - Compare JSON snapshots and report added, removed and changed entries.
-- [ ] **Phase 5: Git integration**
+- [x] **Phase 5: Git integration**
   - Optionally display tracked, untracked and modified status in repositories.
 - [ ] **Optional native backend**
   - Evaluate C or Rust only if profiling shows a meaningful remaining bottleneck.
